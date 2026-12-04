@@ -1,6 +1,10 @@
 package frc.robot.commands;
 
+import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
+import frc.robot.Constants;
+import frc.robot.subsystems.ArmSubsystem;
 
 // ============================================================
 // RANK:        Robot Emerald: Arm to Presets
@@ -22,6 +26,10 @@ import edu.wpi.first.wpilibj2.command.Command;
 
 public class PTuneCommand extends Command {
 
+    private final ArmSubsystem arm;
+    private final double targetRotations;
+    private final PIDController pidController = new PIDController(0.0, 0.0, 0.0);
+
     // STEP 1: Drive the motor to a position with P alone
     // WHAT:       Make this command take the arm and a target, with exactly this constructor:
     //               public PTuneCommand(ArmSubsystem arm, double targetRotations)
@@ -35,6 +43,12 @@ public class PTuneCommand extends Command {
     // CONCEPTS:   PIDController, proportional control, setpoint vs measurement, error,
     //             command lifecycle, addRequirements
     // DONE WHEN:  running this command in simulation visibly moves the arm toward the target.
+    public PTuneCommand(ArmSubsystem arm, double targetRotations) {
+        this.arm = arm;
+        this.targetRotations = targetRotations;
+        pidController.setTolerance(0.05);
+        addRequirements(arm);
+    }
 
     // STEP 2: Make kP tunable while the robot is running
     // WHAT:       Read kP from SmartDashboard every loop instead of hard-coding it, so you
@@ -60,5 +74,30 @@ public class PTuneCommand extends Command {
     //             worked" into a skill you can use on a mechanism you have never seen.
     // CONCEPTS:   Overshoot, oscillation, steady-state behaviour, systematic tuning
     // DONE WHEN:  three kP values and three observations are in your PR.
+
+    @Override
+    public void initialize() {
+        pidController.setSetpoint(targetRotations);
+        pidController.setP(SmartDashboard.getNumber("PTune kP", Constants.kP));
+        SmartDashboard.putNumber("PTune kP", SmartDashboard.getNumber("PTune kP", Constants.kP));
+    }
+
+    @Override
+    public void execute() {
+        double kP = SmartDashboard.getNumber("PTune kP", Constants.kP);
+        pidController.setP(kP);
+        double output = pidController.calculate(arm.getMotorPositionRotations());
+        arm.setMotorOutput(output);
+    }
+
+    @Override
+    public boolean isFinished() {
+        return pidController.atSetpoint();
+    }
+
+    @Override
+    public void end(boolean interrupted) {
+        arm.stopMotor();
+    }
 
 }

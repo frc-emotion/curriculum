@@ -1,6 +1,18 @@
 package frc.robot.subsystems;
 
+import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.VoltageOut;
+import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.NeutralModeValue;
+import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Constants;
+import frc.robot.sim.ArmSimHelper;
 
 // ============================================================
 // RANK:        Robot Emerald: Arm to Presets
@@ -40,6 +52,21 @@ public class ArmSubsystem extends SubsystemBase {
     // CONCEPTS:   Subsystems, encapsulation, simulation wiring
     // DONE WHEN:  running the simulation shows the arm drawn on SmartDashboard, and
     //             PTuneCommand can move it.
+    private final TalonFX armMotor = new TalonFX(Constants.ARM_MOTOR_CAN_ID);
+    private final VoltageOut voltageOut = new VoltageOut(0.0);
+    private final ArmSimHelper simHelper = new ArmSimHelper();
+    private final PIDController positionController = new PIDController(Constants.kP, 0.0, 0.0);
+    private double setpointDegrees = Constants.MIN_ANGLE;
+
+    public ArmSubsystem() {
+        TalonFXConfiguration config = new TalonFXConfiguration();
+        config.CurrentLimits.StatorCurrentLimit = 40.0;
+        config.CurrentLimits.StatorCurrentLimitEnable = true;
+        config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+        armMotor.getConfigurator().apply(config);
+        positionController.setTolerance(Constants.ARM_TOLERANCE_DEGREES);
+        positionController.setSetpoint(setpointDegrees);
+    }
 
     // STEP 4: Make the arm think in degrees
     // WHAT:       Add these four methods:
@@ -85,5 +112,61 @@ public class ArmSubsystem extends SubsystemBase {
     // CONCEPTS:   Clamping, guard clauses, defensive programming, single source of truth
     // DONE WHEN:  setSetpoint(200) leaves getSetpointDegrees() at MAX_ANGLE, and
     //             setSetpoint(-200) leaves it at MIN_ANGLE.
+
+    public double getMotorPositionRotations() {
+        return armMotor.getPosition().getValueAsDouble();
+    }
+
+    public void setMotorOutput(double outputVolts) {
+        armMotor.setControl(voltageOut.withOutput(outputVolts));
+    }
+
+    public void stopMotor() {
+        armMotor.setControl(voltageOut.withOutput(0.0));
+    }
+
+    public void setSetpoint(double targetDegrees) {
+        setpointDegrees = MathUtil.clamp(targetDegrees, Constants.MIN_ANGLE, Constants.MAX_ANGLE);
+        positionController.setSetpoint(setpointDegrees);
+    }
+
+    public double getSetpointDegrees() {
+        return setpointDegrees;
+    }
+
+    public double getAngleDegrees() {
+        return Units.rotationsToDegrees(getMotorPositionRotations() / Constants.GEAR_RATIO);
+    }
+
+    public boolean atSetpoint() {
+        return positionController.atSetpoint();
+    }
+
+    public Command goToSetpoint(double targetDegrees) {
+        return Commands.run(() -> setSetpoint(targetDegrees), this).until(this::atSetpoint);
+    }
+
+    @Override
+    public void periodic() {
+        positionController.setP(Constants.kP);
+        positionController.setTolerance(Constants.ARM_TOLERANCE_DEGREES);
+
+        double angleDegrees = getAngleDegrees();
+        double pidOutput = positionController.calculate(angleDegrees);
+        double gravityTerm = Constants.kG * Math.cos(Math.toRadians(angleDegrees));
+        double outputVolts = pidOutput + gravityTerm;
+
+        setMotorOutput(outputVolts);
+
+        SmartDashboard.putNumber("Arm Angle", angleDegrees);
+        SmartDashboard.putNumber("Arm Setpoint", getSetpointDegrees());
+        SmartDashboard.putNumber("Arm Output", outputVolts);
+        SmartDashboard.putBoolean("Arm At Setpoint", atSetpoint());
+    }
+
+    public void updateSimulation() {
+        simHelper.setSetpointForDisplay(getSetpointDegrees());
+        simHelper.update(armMotor);
+    }
 
 }

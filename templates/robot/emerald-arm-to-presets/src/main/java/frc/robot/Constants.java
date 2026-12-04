@@ -42,4 +42,21 @@ public final class Constants {
     // You will also want constants for your PID and feedforward gains. Put them here too,
     // rather than typing numbers into the subsystem.
 
+    public static final int ARM_MOTOR_CAN_ID = 1;
+    public static final int DRIVER_CONTROLLER_PORT = 0;
+    public static final double GEAR_RATIO = 50.0;
+    public static final double MIN_ANGLE = -10.0;
+    public static final double MAX_ANGLE = 110.0;
+    public static final double STOW_ANGLE = 15.0;
+    public static final double INTAKE_ANGLE = 35.0;
+    public static final double SCORE_ANGLE = 90.0;
+    public static final double kP = 0.12;
+    public static final double kG = 0.6;
+    public static final double ARM_TOLERANCE_DEGREES = 2.0;
+
+    public static final int MOTOR_CAN_ID = 2;
+    public static final int LIMIT_SWITCH_DIO_CHANNEL = 0;
+    public static final double MOTOR_SPEED = 0.3;
+    public static final double DEADBAND = 0.05;
+
 }

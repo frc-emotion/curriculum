@@ -61,11 +61,6 @@ public class Robot extends TimedRobot {
     // Every 20ms, but only when running in simulation.
     @Override
     public void simulationPeriodic() {
-        // Simulation plumbing. ArmSimHelper is finished for you — see sim/ArmSimHelper.java.
-        // Your ArmSubsystem needs a method that steps its own simulation, and this is where
-        // you call it from. Same pattern as Diamond.
-        //
-        // This file has no assessed steps. Everything happens in Constants.java,
-        // subsystems/ArmSubsystem.java, commands/PTuneCommand.java and RobotContainer.java.
+        m_robotContainer.updateSimulation();
     }
 }

@@ -2,6 +2,9 @@ package frc.robot;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import frc.robot.subsystems.ArmSubsystem;
+import frc.robot.subsystems.SimpleMotorSubsystem;
 
 // ============================================================
 // RANK:        Robot Emerald: Arm to Presets
@@ -17,6 +20,10 @@ import edu.wpi.first.wpilibj2.command.Commands;
 //   import frc.robot.subsystems.ArmSubsystem;
 
 public class RobotContainer {
+
+    private final ArmSubsystem armSubsystem = new ArmSubsystem();
+    private final SimpleMotorSubsystem simpleMotorSubsystem = new SimpleMotorSubsystem();
+    private final CommandXboxController driverController = new CommandXboxController(Constants.DRIVER_CONTROLLER_PORT);
 
     public RobotContainer() {
         configureBindings();
@@ -47,6 +54,17 @@ public class RobotContainer {
         // CONCEPTS:   Multiple subsystems, requirements, the scheduler, reusing your own code
         // DONE WHEN:  the arm holds a preset while the other motor runs, and neither one
         //             interrupts the other.
+
+        driverController.x().onTrue(armSubsystem.goToSetpoint(Constants.STOW_ANGLE));
+        driverController.y().onTrue(armSubsystem.goToSetpoint(Constants.INTAKE_ANGLE));
+        driverController.b().onTrue(armSubsystem.goToSetpoint(Constants.SCORE_ANGLE));
+        driverController.a().whileTrue(simpleMotorSubsystem.runForward());
+        driverController.leftBumper().whileTrue(simpleMotorSubsystem.runReverse());
+    }
+
+    public void updateSimulation() {
+        armSubsystem.updateSimulation();
+        simpleMotorSubsystem.updateSimulation();
     }
 
     public Command getAutonomousCommand() {
