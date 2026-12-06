@@ -11,6 +11,32 @@ package rankup.util;
 
 public class Motor {
 
+    private String name;
+    private int port;
+    private double speed;
+    public Motor (String name, int port) {
+        this.name = name;
+        this.port = port;
+        this.speed = 0.0;
+    }
+
+    public void setSpeed(double speed) {
+        this.speed = Math.max(-1.0, Math.min(1.0, speed));
+    }
+
+    public double getSpeed() {
+        return speed;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public int getPort() {
+        return port;
+    }
+
+}    
     // STEP 1: Build the Motor class
     // WHAT:       Give this class:
     //               - three PRIVATE fields: a String `name`, an int `port`, a double `speed`
@@ -30,4 +56,4 @@ public class Motor {
     // DONE WHEN:  a new Motor starts at speed 0, setSpeed(1.5) leaves it at 1.0, and two
     //             Motor objects never affect each other.
 
-}
+

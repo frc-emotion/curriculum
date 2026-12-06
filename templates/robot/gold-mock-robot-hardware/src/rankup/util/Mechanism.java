@@ -11,6 +11,38 @@ package rankup.util;
 
 public interface Mechanism {
 
+    void stop();
+    String getName();
+
+}
+
+public class Intake implements Mechanism {
+
+    @Override
+    public void stop() {
+        // Implementation for stopping the intake mechanism
+        motor.setSpeed(0.0);
+    }
+
+    @Override
+    public String getName() {
+        return "Intake";
+    }
+}
+
+public class Shooter implements Mechanism {
+
+    @Override
+    public void stop() {
+        // Implementation for stopping the shooter mechanism
+        motor.setSpeed(0.0);
+    }
+
+    @Override
+    public String getName() {
+        return "Shooter";
+    }
+}
     // STEP 4: Declare what every mechanism can do
     // WHAT:       Declare two methods in this interface — no bodies, just the signatures
     //             ending in a semicolon:
@@ -23,4 +55,4 @@ public interface Mechanism {
     // DONE WHEN:  Mechanism declares stop() and getName(), and Intake and Shooter both
     //             implement it.
 
-}
+

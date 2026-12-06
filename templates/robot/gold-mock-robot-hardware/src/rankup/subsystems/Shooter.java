@@ -1,4 +1,7 @@
 package rankup.subsystems;
+import rankup.Constants;
+import rankup.util.Mechanism;
+import rankup.util.Motor;
 
 // ============================================================
 // RANK:        Robot Gold: Mock Robot Hardware
@@ -13,7 +16,8 @@ package rankup.subsystems;
 //   import rankup.util.Mechanism;
 //   import rankup.util.Motor;
 
-public class Shooter {
+public class Shooter extends MockSubsystem implements Mechanism {
+
 
     // STEP 6 (continued from Intake.java): make Shooter a real subsystem
     // WHAT:       Same shape as Intake. Change the declaration so Shooter extends
@@ -33,4 +37,23 @@ public class Shooter {
     // DONE WHEN:  a Shooter is both a MockSubsystem and a Mechanism, run() leaves its motor
     //             at a non-zero speed, and stop() brings it back to 0.
 
+    private final Motor motor;
+    
+    public Shooter() {
+        super("Shooter");
+        motor = new Motor("Shooter", Constants.SHOOTER_PORT);
+    }
+
+    public void run() {
+        motor.setSpeed(Constants.SHOOTER_RUNNING_SPEED);
+    }
+
+    public void stop() {
+        motor.setSpeed(0);
+    }
+
+    @Override
+    public void periodic() {
+        System.out.println(getName() + " motor speed: " + motor.getSpeed());
+    }
 }
