@@ -1,5 +1,7 @@
 package rankup;
 
+import java.util.ArrayList;
+
 // ============================================================
 // RANK:        Robot Iron: Motor Ramp Simulator
 // STEPS HERE:  1 to 9
@@ -35,7 +37,7 @@ public class MotorRamp {
     // CONCEPTS:   ArrayList, generics (the <Double> part), class-level state, autoboxing
     // DONE WHEN:  the list grows by exactly one entry per setMotorSpeed call, and main
     //             prints its size at the end.
-
+static ArrayList<Double> speedLog = new ArrayList<>();
     public static void main(String[] args) {
 
         // STEP 7: Swerve module speeds, average and max
@@ -83,6 +85,9 @@ public class MotorRamp {
     //             an arm, and now one method serves both.
     // CONCEPTS:   Declaring a method, parameters, return types, boolean expressions, Math.abs
     // DONE WHEN:  0.05 with deadband 0.1 is true, 0.5 is false, and exactly 0.1 is true.
+    static boolean isWithinDeadband(double value, double deadband) {
+        return Math.abs(value) <= deadband;
+    }
 
     // STEP 2: Write clamp
     // WHAT:       Write this method:
