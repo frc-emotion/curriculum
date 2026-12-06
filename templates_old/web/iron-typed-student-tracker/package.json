@@ -1,0 +1,23 @@
+{
+  "name": "iron-typed-student-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Web Iron rank assessment - TypeScript and async code",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "axios": "^1.20.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.2",
+    "tsx": "^4.23.15",
+    "typescript": "~5.9.3"
+  }
+}
