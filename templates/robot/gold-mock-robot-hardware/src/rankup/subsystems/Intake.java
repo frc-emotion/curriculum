@@ -1,4 +1,9 @@
 package rankup.subsystems;
+import java.util.function.DoubleSupplier;
+import rankup.Constants;
+import rankup.util.Mechanism;
+import rankup.util.Motor;
+
 
 // ============================================================
 // RANK:        Robot Gold: Mock Robot Hardware
@@ -15,7 +20,38 @@ package rankup.subsystems;
 //   import rankup.util.Mechanism;
 //   import rankup.util.Motor;
 
-public class Intake {
+public class Intake extends MockSubsystem implements Mechanism {
+
+    private final Motor motor;
+
+    public Intake() {
+        super("Intake");
+        this.motor = new Motor("intake", Constants.INTAKE_MOTOR_PORT);
+    }
+
+    public void run() {
+        motor.setSpeed(Constants.INTAKE_SPEED);
+    }
+
+    @Override
+    public void stop() {
+        motor.setSpeed(0);
+    }
+
+    @Override
+    public void periodic() {
+        System.out.println("Intake motor speed: " + motor.getSpeed());
+    }
+
+    public void runAtSpeed(DoubleSupplier speed) {
+        motor.setSpeed(speed.getAsDouble());
+    }
+
+    public double getMotorSpeed() {
+        return motor.getSpeed();
+    }
+    
+}
 
     // STEP 6: Make Intake a real subsystem
     // WHAT:       Change the class declaration so Intake extends MockSubsystem and implements
@@ -50,4 +86,4 @@ public class Intake {
     //             values, deferred evaluation
     // DONE WHEN:  runAtSpeed(() -> 0.42) leaves the motor at 0.42.
 
-}
+

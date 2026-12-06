@@ -13,6 +13,14 @@ package rankup;
 
 public final class Constants {
 
+    public static final int    INTAKE_MOTOR_PORT   = 1;
+    public static final int    SHOOTER_MOTOR_PORT  = 2;
+    public static final double INTAKE_SPEED        = 0.7;
+    public static final double SHOOTER_SPEED       = 0.9;
+    public static final double SHOOTER_RUNNING_SPEED = 0.9;
+    public static final int    SHOOTER_PORT        = 2;
+
+}
     // STEP 2: Add the ports and the intake speed
     // WHAT:       Add three constants to this class:
     //               public static final int    INTAKE_MOTOR_PORT   = 1
@@ -28,4 +36,4 @@ public final class Constants {
     // DONE WHEN:  the subsystems build their motors from these constants and no port number
     //             is typed anywhere else.
 
-}
+

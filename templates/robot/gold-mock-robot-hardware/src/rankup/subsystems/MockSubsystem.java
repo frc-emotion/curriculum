@@ -12,6 +12,21 @@ package rankup.subsystems;
 
 public class MockSubsystem {
 
+    private String name;
+
+    public MockSubsystem(String name) {
+        this.name = name;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void periodic() {
+        System.out.println("Periodic call for " + name);
+    }
+}
+    
     // STEP 5: Build the shared parent
     // WHAT:       Give this class:
     //               - a private String field for the name
@@ -25,4 +40,4 @@ public class MockSubsystem {
     // DONE WHEN:  Intake and Shooter both extend this class and both get getName() without
     //             writing it themselves.
 
-}
+

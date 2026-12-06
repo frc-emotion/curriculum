@@ -12,6 +12,17 @@ package rankup.util;
 
 public class Button {
 
+    private final Runnable action;
+
+    public Button(Runnable action) {
+        this.action = action;
+    }
+
+    public void press() {
+        action.run();
+    }
+}
+
     // STEP 7: Build the Button class
     // WHAT:       Give this class:
     //               - a private field holding a Runnable
@@ -27,4 +38,4 @@ public class Button {
     // DONE WHEN:  a Button built with a lambda runs that lambda when pressed, and so does
     //             one built with a method reference.
 
-}
+
