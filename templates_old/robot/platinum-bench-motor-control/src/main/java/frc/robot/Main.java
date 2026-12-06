@@ -1,0 +1,22 @@
+package frc.robot;
+
+import edu.wpi.first.wpilibj.RobotBase;
+
+// ============================================================
+// RANK:        Robot Platinum: Bench Motor Control
+// STEPS HERE:  none — this file is plumbing
+// ============================================================
+//
+// Every Java program starts at main. On a robot, main's only job is to hand control to
+// WPILib, which then calls the methods in Robot.java at the right times.
+//
+// You never need to change this file. Rebuilt-2026 has the same one.
+
+public final class Main {
+    private Main() {
+    }
+
+    public static void main(String... args) {
+        RobotBase.startRobot(Robot::new);
+    }
+}
