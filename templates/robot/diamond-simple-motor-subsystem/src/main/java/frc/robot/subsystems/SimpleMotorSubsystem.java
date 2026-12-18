@@ -1,6 +1,16 @@
 package frc.robot.subsystems;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.DutyCycleOut;
+import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.NeutralModeValue;
+import edu.wpi.first.wpilibj.DigitalInput;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Command;
+import frc.robot.Constants;
+import frc.robot.sim.MotorSimHelper;
+import java.util.function.DoubleSupplier;
 
 // ============================================================
 // RANK:        Robot Diamond: Simple Motor Subsystem
@@ -25,6 +35,91 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 //   import frc.robot.sim.MotorSimHelper;
 
 public class SimpleMotorSubsystem extends SubsystemBase {
+
+    private final TalonFX m_motor;
+    private final DigitalInput m_limitSwitch;
+    private final double m_deadband;
+
+
+    public SimpleMotorSubsystem() {
+        m_motor = new TalonFX(Constants.MOTOR_CAN_ID);
+        m_deadband = Constants.DEADBAND;
+
+        TalonFXConfiguration config = new TalonFXConfiguration();
+        config.CurrentLimits.StatorCurrentLimit = 20.0; // amps
+        config.CurrentLimits.StatorCurrentLimitEnable = true;
+        config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+        m_motor.getConfigurator().apply(config);
+
+        m_limitSwitch = new DigitalInput(Constants.LIMIT_SWITCH_PORT);
+
+        
+    }
+    
+        @Override
+        public void periodic() {
+            SmartDashboard.putNumber("Motor Position (rotations)", getPositionRotations());
+            SmartDashboard.putNumber("Motor Velocity (RPS)", getVelocityRps());
+            SmartDashboard.putBoolean("Limit Switch Pressed", isAtLimit());
+
+    }
+
+    public void setSpeed(double speed) {
+        if (speed > 0 && isAtLimit()) {
+            stop();
+            return;
+        } 
+
+        if (Math.abs(speed) < m_deadband) {
+            stop();
+        } else {
+            m_motor.setControl(new DutyCycleOut(speed));
+        }
+    }
+
+    public Command runForward() {
+        return run(() -> setSpeed(Constants.MOTOR_SPEED));
+    }
+
+    public Command runReverse() {
+        return run(() -> setSpeed(-Constants.MOTOR_SPEED));
+    }
+
+    public void stop() {
+        m_motor.setControl(new DutyCycleOut(0.0));
+    }
+    
+
+    public double getPositionRotations() {
+        return m_motor.getPosition().getValueAsDouble();
+    }
+
+    public double getVelocityRps() {
+        return m_motor.getVelocity().getValueAsDouble();
+    }
+
+    public boolean isAtLimit() {
+        return m_limitSwitch.get();
+    }
+
+    public Command driveWithJoystick(DoubleSupplier joystickInput) {
+        return run(() -> setSpeed(joystickInput.getAsDouble()));
+    }
+
+    public void zeroEncoder() {
+        m_motor.setPosition(0.0);
+    }
+
+    public Command zeroEncoderCommand() {
+        return runOnce(this::zeroEncoder);
+    }
+
+    private final MotorSimHelper m_motorSimHelper = new MotorSimHelper(10.0, 0.05); // gearing and moment of inertia);
+    public void updateSimulation() {
+        m_motorSimHelper.update(m_motor);
+    }
+
+    
 
     // STEP 1: Move your Platinum motor code in here
     // WHAT:       Bring the TalonFX and its configuration over from your Platinum rank —

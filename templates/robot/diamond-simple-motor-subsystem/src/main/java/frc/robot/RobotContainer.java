@@ -2,6 +2,10 @@ package frc.robot;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import frc.robot.subsystems.SimpleMotorSubsystem;
+import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 // ============================================================
 // RANK:        Robot Diamond: Simple Motor Subsystem
@@ -25,7 +29,25 @@ public class RobotContainer {
         configureBindings();
     }
 
+    private final SimpleMotorSubsystem m_motorSubsystem = new SimpleMotorSubsystem();
+    private final CommandXboxController m_driverController = new CommandXboxController(Constants.DRIVER_CONTROLLER_PORT);
+
+    public SimpleMotorSubsystem getMotorSubsystem() {
+        return m_motorSubsystem;
+    }
+
+
     private void configureBindings() {
+        m_driverController.a().whileTrue(m_motorSubsystem.runForward());
+        m_driverController.b().whileTrue(m_motorSubsystem.runReverse());
+        m_driverController.x().whileTrue(m_motorSubsystem.zeroEncoderCommand());
+
+        new Trigger (m_motorSubsystem::isAtLimit).onTrue(m_motorSubsystem.zeroEncoderCommand());
+
+        m_motorSubsystem.setDefaultCommand(
+            m_motorSubsystem.driveWithJoystick(
+                () -> MathUtil.applyDeadband(-m_driverController.getLeftY(), Constants.DEADBAND)));
+
         // STEP 7: Bind the two command factories to buttons
         // WHAT:       While A is held, run your subsystem's runForward() command. While B is
         //             held, run runReverse(). Create the CommandXboxController yourself, on

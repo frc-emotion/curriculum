@@ -1,4 +1,10 @@
 package rankup;
+import java.util.ArrayList;
+import rankup.subsystems.Intake;
+import rankup.subsystems.MockSubsystem;
+import rankup.subsystems.Shooter;
+import rankup.util.Button;
+import rankup.util.Motor;
 
 // ============================================================
 // RANK:        Robot Gold: Mock Robot Hardware
@@ -20,6 +26,38 @@ package rankup;
 public class Main {
 
     public static void main(String[] args) {
+
+        Motor left = new Motor("left", 1);
+        Motor right = new Motor("right", 2);
+        left.setSpeed(0.5);
+        right.setSpeed(0.8);
+        System.out.println("Left motor speed: " + left.getSpeed());
+        System.out.println("Right motor speed: " + right.getSpeed());
+
+        Intake intake = new Intake();
+        Shooter shooter = new Shooter();
+        Button intakeButton = new Button(() -> intake.run());
+        Button shooterButton = new Button(shooter::stop);
+        intakeButton.press();
+        shooterButton.press();
+
+        intake.runAtSpeed(() -> 0.42);
+        System.out.println("Intake motor speed: " + intake.getMotorSpeed());
+
+        ArrayList<MockSubsystem> subsystems = new ArrayList<>();
+        subsystems.add(intake);
+        subsystems.add(shooter);
+        for (int i = 0; i < 5; i++) {
+            if (i == 2) {
+                intakeButton.press();
+                System.out.println("Intake button pressed at tick 2");
+            }
+            for (MockSubsystem subsystem : subsystems) {
+                subsystem.periodic();
+            }
+        }
+    }
+}
 
         // STEP 3: Two motors, proving objects are separate things
         // WHAT:       Create two Motor objects with different names and ports, set a speed on
@@ -69,6 +107,3 @@ public class Main {
         //             actually understand it. (You may say blueprint. But try not to.)
         // CONCEPTS:   Classes vs objects
         // DONE WHEN:  the sentence is in your PR description.
-
-    }
-}

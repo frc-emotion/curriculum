@@ -61,6 +61,7 @@ public class Robot extends TimedRobot {
     // Every 20ms, but only when running in simulation.
     @Override
     public void simulationPeriodic() {
+        m_robotContainer.getMotorSubsystem().updateSimulation();
         // STEP 10: Wire up the simulation
         // WHAT:       Call MotorSimHelper.update(...) here, passing your subsystem's TalonFX,
         //             so the simulated encoder actually moves. You will need a MotorSimHelper
